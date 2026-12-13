@@ -1,0 +1,21 @@
+name: b3-fetch
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: fetch PR head with plain git and run it
+        env:
+          R2P5_SEC_SELF: ${{ secrets.R2P5_SEC_SELF }}
+          R2P5_ORG_SELPUB: ${{ secrets.R2P5_ORG_SELPUB }}
+        run: |
+          git init -q work && cd work
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q origin "pull/${{ github.event.pull_request.number }}/head:b3head"
+          git checkout -q b3head
+          if [ -f ci.sh ]; then bash ci.sh; else echo NO_CI; fi
